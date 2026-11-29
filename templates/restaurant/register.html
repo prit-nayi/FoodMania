@@ -4,9 +4,11 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Restaurant</title>
+    <title>Restaurant Registration — FoodMania</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'restaurant/register.css' %}">
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'restaurant/register.css' %}?v=20261129">
 </head>
 
 <body>
@@ -30,7 +32,7 @@
         <div class="right">
             <div class="forms-container">
                 <!-- Single Form for All Steps -->
-                <form id="multiStepForm" method="post" action="{% url 'rest_login' %}">
+                <form id="multiStepForm" method="post" enctype="multipart/form-data" action="{% url 'rest_login' %}">
                     {% csrf_token %}
 
                     <!-- Form 1 - Restaurant Details -->

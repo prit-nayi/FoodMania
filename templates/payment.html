@@ -4,111 +4,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment</title>
-   {% load static %}
-   <link rel="stylesheet" href="{% static 'payment.css' %}">
+    <title>Checkout &amp; Payment — FoodMania</title>
+    {% load static %}
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'base.css' %}?v=20261129">
+    <link rel="stylesheet" href="{% static 'payment.css' %}?v=20261129">
 </head>
 
 <body>
-    <div class="wrap-container">
-        <header>
-            <div class="nav-container">
-                <nav>
-                    <div class="logo">Food-Mania</div>
-                    <ul>
-                        <li><a href="{% url 'index' %}">Home</a></li>
-                        <li><a href="{% url 'aboutus' %}">About Us</a></li>
-                        <li><a href="{% url 'login' %}">Profile</a></li>
-                        <li><a href="{% url 'cart_detail' %}">Cart</a></li>
-                    </ul>
-                </nav>
-                <div class="header-content">
-                    <h1>Your favorite food, delivered fast!</h1>
-                    <p>Order now and enjoy delicious meals at the comfort of your home.</p>
-                </div>
-            </div>
-        </header>
-    </div>  
-
-    <div class="container">
-        <div class="main-content">
-            <h1>Payment</h1>
-            <div class="order-summary">
-                <h2>Order Summary</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Food</th>
-                            <th>Quantity</th>
-                            <th>Price</th>
-                            <th>Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in cart %}
-                        <tr>
-                            <td>{{ item.food.food_name }}</td>
-                            <td>{{ item.quantity }}</td>
-                            <td>₹{{ item.price }}</td>
-                            <td>₹{{ item.total_price }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="3">Total</td>
-                            <td>₹{{ cart.get_total_price }}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-
-            <form action="{% url 'process_payment' %}" method="POST" class="payment-form">
-                {% csrf_token %}
-                <div class="form-group">
-                    <label for="customization">Customization Notes:</label>
-                    <textarea id="customization" name="customization" rows="4"
-                        placeholder="Add any special instructions (e.g., no onions, extra spicy)"></textarea>
-                </div>
-
-                <label for="Select Address" align="center">Select Delevery Address</label>
-
-                <div class="form-group address">
-                    <div>
-                        <label for="delivery-address"> Current Address </label>
-                        <textarea name="delivery-address" id="delivery-address" rows="4">
-                            {{ cust.address }}
-                        </textarea>
-                        </label>
-                    </div>
-                  
-                </div>
-                <div class="form-group">
-                    <label for="booking_date">Booking Date for advance booking :</label>
-                    <input type="date" id="booking_date" name="booking_date" min="{{ today }}">
-                </div>
-                <div class="form-group">
-                    <label>Payment Method:</label>
-                    <div class="payment-options">
-                        <label>
-                            <input type="radio" name="payment_method" value="COD" required> Cash on Delivery (COD)
-                        </label>
-                        <label>
-                            <input type="radio" name="payment_method" value="UPI"> UPI
-                        </label>
-                        <label>
-                            <input type="radio" name="payment_method" value="CARD"> Credit/Debit Card
-                        </label>
-                    </div>
-                </div>
-                <button type="submit" class="submit-button">Place Order</button>
-            </form>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="{% url 'index' %}" class="logo">
+                    <i class="fa-solid fa-utensils"></i> Food<span>Mania</span>
+                </a>
+                <ul>
+                    <li><a href="{% url 'index' %}"><i class="fa-solid fa-house"></i> Home</a></li>
+                    <li><a href="{% url 'aboutus' %}"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+                    <li><a href="{% url 'cart_detail' %}"><i class="fa-solid fa-cart-shopping"></i> Cart</a></li>
+                    {% if request.session.login %}
+                    <li><a href="{% url 'profile' %}" class="nav-btn"><i class="fa-solid fa-user"></i> Profile</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}" class="nav-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
         </div>
-    </div>
+    </header>
 
-    <div class="footer">
-        <p>&copy; 2025 Food Mania. All rights reserved.</p>
-    </div>
+    <main class="payment-page">
+        <div class="container">
+            {% if messages %}
+            <div class="mb-3">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="payment-header">
+                <h1><i class="fa-solid fa-credit-card"></i> Checkout &amp; Payment</h1>
+                <p>Review your order items, confirm delivery address, and choose how you'd like to pay.</p>
+            </div>
+
+            <div class="payment-grid">
+                <section class="summary-panel">
+                    <h2 class="panel-title"><i class="fa-solid fa-receipt"></i> Order Summary</h2>
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Food</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart %}
+                            <tr>
+                                <td><strong>{{ item.food.food_name }}</strong></td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₹{{ item.price }}</td>
+                                <td>₹{{ item.total_price }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3">Grand Total</td>
+                                <td>₹{{ cart.get_total_price }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </section>
+
+                <section class="checkout-panel">
+                    <h2 class="panel-title"><i class="fa-solid fa-truck-fast"></i> Delivery &amp; Payment Details</h2>
+                    <form action="{% url 'process_payment' %}" method="POST" class="payment-form">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="customization" class="form-label">Customization Notes (Optional)</label>
+                            <textarea id="customization" name="customization" rows="3"
+                                placeholder="Add any special instructions (e.g., no onions, extra spicy)"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="delivery-address" class="form-label">Delivery Address</label>
+                            <textarea name="delivery-address" id="delivery-address" rows="3" required>{{ cust.address }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="booking_date" class="form-label">Booking Date (Optional Advance Booking)</label>
+                            <input type="date" id="booking_date" name="booking_date" min="{{ today|date:'Y-m-d' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Payment Method</label>
+                            <div class="payment-options">
+                                <label class="payment-option-card">
+                                    <input type="radio" name="payment_method" value="COD" required checked>
+                                    <i class="fa-solid fa-money-bill-wave"></i>
+                                    <span>Cash on Delivery</span>
+                                </label>
+                                <label class="payment-option-card">
+                                    <input type="radio" name="payment_method" value="UPI">
+                                    <i class="fa-solid fa-mobile-screen-button"></i>
+                                    <span>UPI</span>
+                                </label>
+                                <label class="payment-option-card">
+                                    <input type="radio" name="payment_method" value="CARD">
+                                    <i class="fa-regular fa-credit-card"></i>
+                                    <span>Credit / Debit Card</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary submit-button">
+                            <i class="fa-solid fa-lock"></i> Place Order
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="logo-footer"><i class="fa-solid fa-utensils"></i> FoodMania</div>
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
+        </div>
+    </footer>
 </body>
 
 </html>

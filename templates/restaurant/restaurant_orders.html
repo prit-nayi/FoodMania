@@ -4,73 +4,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restaurant Orders</title>
+    <title>Restaurant Orders — FoodMania</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'restaurant/restaurant_orders.css' %}">
-    
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'restaurant/dashboard.css' %}?v=20261129">
+    <link rel="stylesheet" href="{% static 'restaurant/restaurant_orders.css' %}?v=20261129">
 </head>
 
 <body>
-    <div class="wrap-container">
-        <header>
-            <div class="container">
-                <nav>
-                    <div class="logo">Food-Mania</div>
-                    <ul>
-                        <li><a href="{% url 'dashboard' %}">Home</a></li>
-                        <li><a href="{% url 'restaurant_orders'  %}">Orders</a></li>
-                        <li><a href="{% url 'menu' %}">Menu</a></li>
-                        <li><a href="{% url 'rest_profile' %}">Profile</a></li>
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-logo-icon">🍽️</span>
+            <span class="brand-name">FoodMania</span>
+            <span class="brand-tagline">PARTNER PORTAL</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard' %}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="{% url 'restaurant_orders' %}" class="active"><i class="fa-solid fa-receipt"></i> Orders</a>
+            <a href="{% url 'menu' %}"><i class="fa-solid fa-utensils"></i> Manage Menu</a>
+            <a href="{% url 'rest_profile' %}"><i class="fa-solid fa-store"></i> Profile</a>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-footer">
+            <a href="{% url 'rest_logout' %}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </aside>
 
-                    </ul>
-                </nav>
-                <div class="header-content">
-                    <h1 class="moto">Your favorite food, delivered fast!</h1>
+    <div class="content">
+        <main class="main-content">
+            <div class="welcome-banner" style="margin-bottom: 24px;">
+                <div>
+                    <h1 class="welcome-title">Orders for {{ restaurant.name }}</h1>
+                    <p class="welcome-subtitle">Track all incoming customer orders and delivery instructions.</p>
                 </div>
+                <div class="welcome-emoji">🧾</div>
             </div>
-        </header>
-    </div>
-    <h1>Orders for {{ restaurant.name }}</h1>
-    <table>
-        <thead>
-            <tr>
-                <th>Order ID</th>
-                <th>Customer Name</th>
-                <th>Food Items</th>
-                <th>Quantity</th>
-                <th>Customization</th>
-                <th>Booking Date</th>
-                <th>Payment Method</th>
-                <th>Total Amount</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for order in orders %}
-            <tr>
-                <td>{{ order.oid }}</td>
-                <td>{{ order.cus_id.cname }}</td>
-                <td>
-                    <ul>
-                        {% for item in order.items.all %} 
-                        <li>{{ item.food_name }} </li>
+
+            <div style="background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #1a1a2e; color: #fff; text-align: left;">
+                            <th style="padding: 14px 16px;">Order ID</th>
+                            <th style="padding: 14px 16px;">Customer</th>
+                            <th style="padding: 14px 16px;">Food Items</th>
+                            <th style="padding: 14px 16px;">Qty</th>
+                            <th style="padding: 14px 16px;">Customization</th>
+                            <th style="padding: 14px 16px;">Booking Date</th>
+                            <th style="padding: 14px 16px;">Payment</th>
+                            <th style="padding: 14px 16px;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr style="border-bottom: 1px solid #e9ecef;">
+                            <td style="padding: 14px 16px; font-weight: 700;">#{{ order.oid }}</td>
+                            <td style="padding: 14px 16px;">{{ order.cus_id.cname }}</td>
+                            <td style="padding: 14px 16px;">
+                                <ul style="list-style: disc; padding-left: 18px; margin: 0;">
+                                    {% for item in order.items.all %}
+                                    <li>{{ item.food_name }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                            <td style="padding: 14px 16px;">{{ order.quantity }}</td>
+                            <td style="padding: 14px 16px; color: #6c757d;">{{ order.customization|default:"—" }}</td>
+                            <td style="padding: 14px 16px;">{{ order.booking_date }}</td>
+                            <td style="padding: 14px 16px;"><span style="background: rgba(255,107,53,0.12); color: #e55a26; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">{{ order.payment_method }}</span></td>
+                            <td style="padding: 14px 16px; font-weight: 700; color: #27ae60;">₹{{ order.amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" style="padding: 40px; text-align: center; color: #6c757d;">No orders found yet.</td>
+                        </tr>
                         {% endfor %}
-                    </ul>
-                </td>
-                <td>{{ order.quantity }}</td>
-                <td>{{ order.customization }}</td>
-                <td>{{ order.booking_date }}</td>
-                <td>{{ order.payment_method }}</td>
-                <td>₹{{ order.amount }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="8" class="no-orders">No orders found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    <div class="footer">
-        <p>&copy; 2025 Food Mania. All rights reserved. </p>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer class="footer" style="background: #1a1a2e; color: rgba(255,255,255,0.7); text-align: center; padding: 18px;">
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
+        </footer>
     </div>
 </body>
 

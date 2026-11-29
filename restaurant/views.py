@@ -1,4 +1,4 @@
-from django.shortcuts import render , redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseRedirect
 from django.contrib import messages
 from .models import Restaurant, Menu, Category, Food
@@ -20,7 +20,7 @@ def rest_login(request):
         email = request.POST.get('email')
         address = request.POST.get('address')
         contact = request.POST.get('contact')
-        image = request.POST.get('rimage')
+        image = request.FILES.get('rimage', '')
         opening_time = request.POST.get('opentimes')
         closing_time = request.POST.get('closetimes')
         gst_number = request.POST.get('gst')
@@ -38,6 +38,11 @@ def rest_login(request):
         username = request.POST.get('username')
         password = request.POST.get('password')
         
+        # Prevent duplicate restaurant usernames
+        if Restaurant.objects.filter(username=username).exists():
+            messages.error(request, 'A restaurant with that username already exists.')
+            return render(request, 'restaurant/rest_login.html')
+
         # Create and save the Restaurant object
         restaurant = Restaurant(
             name=restaurant_name,
@@ -95,29 +100,10 @@ def dashboard(request):
 
     # Retrieve the logged-in restaurant
     restaurant_id = request.session['restaurant_id']
-    restaurant = Restaurant.objects.get(id=restaurant_id)
+    restaurant = get_object_or_404(Restaurant, id=restaurant_id)
 
     # Render the dashboard with restaurant data
-    # Store the restaurant directory globally
-    global restaurant_directory
-    restaurant_directory = {
-        'name': restaurant.name,
-        'email': restaurant.email,
-        'address': restaurant.address,
-        'contact': restaurant.contact,
-        'rest_image': restaurant.rest_image,
-        'opening_time': restaurant.opening_time,
-        'closing_time': restaurant.closing_time,
-        'gst_number': restaurant.gst_number,
-        'fssai_number': restaurant.fssai_number,
-        'owner_name': restaurant.owner_name,
-        'owner_phone_no': restaurant.owner_phone_no,
-        'owner_email': restaurant.owner_email,
-        'pan_number': restaurant.pan_number,
-        'username': restaurant.username,
-        'password': restaurant.password
-    }
-    orders = Order.objects.filter(res_id=restaurant_id)
+    orders = Order.objects.filter(res_id=restaurant_id).order_by('-booking_date', '-oid')
     # Retrieve the menu for the current restaurant
     menu = Menu.objects.filter(restaurant=restaurant)
 
@@ -130,18 +116,23 @@ def dashboard(request):
     return render(request, 'restaurant/dashboard.html', context)
 
 def menu(request):
-    if request.method == 'POST':
-        restaurant_id = request.session.get('restaurant_id')
-        if not restaurant_id:
-            return redirect('rest_login')  # Redirect to login if not logged in
+    restaurant_id = request.session.get('restaurant_id')
+    if not restaurant_id:
+        return redirect('rest_login')  # Redirect to login if not logged in
 
-        restaurant = Restaurant.objects.get(id=restaurant_id)
-        menu_name = request.POST.get('menu-name')
+    if request.method == 'POST':
+        restaurant = get_object_or_404(Restaurant, id=restaurant_id)
+        menu_name = (request.POST.get('menu-name') or '').strip()
+        if not menu_name:
+            messages.error(request, 'Menu name is required.')
+            return render(request, 'restaurant/menu.html')
         menu = Menu.objects.create(menu_name=menu_name, restaurant=restaurant)
 
         category_names = request.POST.getlist('category-name')
         for category_index, category_name in enumerate(category_names, start=1):
-            category = Category.objects.create(menu=menu, category_name=category_name)
+            if not category_name.strip():
+                continue
+            category = Category.objects.create(menu=menu, category_name=category_name.strip())
 
             food_names = request.POST.getlist(f'food-name-{category_index}')
             food_prices = request.POST.getlist(f'food-price-{category_index}')
@@ -149,17 +140,25 @@ def menu(request):
             food_images = request.FILES.getlist(f'food-image-{category_index}')
             food_descriptions = request.POST.getlist(f'food-description-{category_index}')
 
-            for food_name, food_price, food_type, food_image, food_description in zip(food_names, food_prices, food_types, food_images, food_descriptions):
+            for idx, food_name in enumerate(food_names):
+                if not food_name.strip():
+                    continue
+                food_price = food_prices[idx] if idx < len(food_prices) else 0
+                food_type = food_types[idx] if idx < len(food_types) else 'VEG'
+                food_image = food_images[idx] if idx < len(food_images) else ''
+                food_description = food_descriptions[idx] if idx < len(food_descriptions) else ''
                 Food.objects.create(
                     category=category,
-                    food_name=food_name,
+                    food_name=food_name.strip(),
                     food_price=food_price,
                     food_type=food_type,
                     image=food_image,
                     description=food_description
                 )
+        messages.success(request, f'Menu "{menu_name}" created successfully!')
+        return redirect('dashboard')
 
-    return render(request,'restaurant/menu.html')
+    return render(request, 'restaurant/menu.html')
 
 def rest_profile(request):
     if 'restaurant_id' not in request.session:
@@ -167,34 +166,15 @@ def rest_profile(request):
 
     # Retrieve the logged-in restaurant
     restaurant_id = request.session['restaurant_id']
-    restaurant = Restaurant.objects.get(id=restaurant_id)
+    restaurant = get_object_or_404(Restaurant, id=restaurant_id)
 
-    # Use the global restaurant directory
-    global restaurant_directory
-    restaurant_directory = {
-        'name': restaurant.name,
-        'email': restaurant.email,
-        'address': restaurant.address,
-        'contact': restaurant.contact,
-        'rest_image' : restaurant.rest_image,
-        'opening_time': restaurant.opening_time,
-        'closing_time': restaurant.closing_time,
-        'gst_number': restaurant.gst_number,
-        'fssai_number': restaurant.fssai_number,
-        'owner_name': restaurant.owner_name,
-        'owner_phone_no': restaurant.owner_phone_no,
-        'owner_email': restaurant.owner_email,
-        'pan_number': restaurant.pan_number,
-        'username': restaurant.username,
-        'password': restaurant.password
-    }
     menu = Menu.objects.filter(restaurant=restaurant)
     context = {
         'restaurant': restaurant,
         'menu': menu,
     }
 
-    return render(request,'restaurant/rest_profile.html' ,context)
+    return render(request, 'restaurant/rest_profile.html', context)
 
 def rest_logout(request):
     if 'restaurant_id' in request.session:
@@ -209,10 +189,10 @@ def restaurant_orders(request):
 
     # Get the logged-in restaurant
     restaurant_id = request.session['restaurant_id']
-    restaurant = Restaurant.objects.get(id=restaurant_id)
+    restaurant = get_object_or_404(Restaurant, id=restaurant_id)
 
-    # Fetch all orders for this restaurant
-    orders = Order.objects.filter(res_id=restaurant_id)
+    # Fetch all orders for this restaurant (latest first)
+    orders = Order.objects.filter(res_id=restaurant_id).order_by('-booking_date', '-oid')
 # Fetch all items for the orders
     order_items = []
     for order in orders:

@@ -4,57 +4,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - Food-Mania</title>
+    <title>Profile — FoodMania</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'profile.css' %}">
-    
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'base.css' %}?v=20261129">
+    <link rel="stylesheet" href="{% static 'profile.css' %}?v=20261129">
 </head>
 
 <body>
-    <div class="wrap-container">
-        <header>
-            <div class="container">
-                <nav>
-                    <div class="logo">Food-Mania</div>
-                    <ul>
-                        <li><a href="{% url 'index' %}">Home</a></li>
-                        <li><a href="{% url 'aboutus' %}">About Us</a></li>
-                        <li><a href="{% url 'cart_detail' %}">Cart</a></li>
-                        {% if user.is_authenticated %}
-                        <li><a href="{% url 'profile' %}">Profile</a></li>
-                        {% else %}
-                        <li><a href="{% url 'login' %}">Login</a></li>
-                        {% endif %}
-                    </ul>
-                </nav>
-                <div class="header-content">
-                    <h1>Your favorite food, delivered fast!</h1>
-                    <p>Order now and enjoy delicious meals at the comfort of your home.</p>
-                </div>
-            </div>
-        </header>
-
-        <div class="profile-container">
-            <h2 class="page-heading">User Profile </h2>
-            {% if customer %}
-            <h1>Welcome, {{ customer.cname }}!</h1>
-            <p>Email: {{ customer.email_id }}</p>
-            <p>Phone: {{ customer.phone_number }}</p>
-            <p>Address: {{ customer.address }}</p>
-
-            <a class="login-button {% if error %}error{% endif %}" href="{% url 'logout' %}"> LogOut</a>
-            {% elif error %}
-            <p class="error-message">{{ error }}</p>
-            {% else %}
-            <p class="login-message">Please log in to view your profile.</p>
-            <a href="{% url 'login' %}" class="login-button {% if error %}error{% endif %}">Login</a>
-            {% endif %}
+    <header>
+        <div class="container">
+            <nav>
+                <a href="{% url 'index' %}" class="logo">
+                    <i class="fa-solid fa-utensils"></i> Food<span>Mania</span>
+                </a>
+                <ul>
+                    <li><a href="{% url 'index' %}"><i class="fa-solid fa-house"></i> Home</a></li>
+                    <li><a href="{% url 'aboutus' %}"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+                    <li><a href="{% url 'cart_detail' %}"><i class="fa-solid fa-cart-shopping"></i> Cart</a></li>
+                    {% if request.session.login %}
+                    <li><a href="{% url 'profile' %}" class="nav-btn active"><i class="fa-solid fa-user"></i> Profile</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}" class="nav-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
         </div>
-    </div>
-    <div class="footer">
-        <p>&copy; 2025 Food Mania. All rights reserved. </p>
-    </div>
+    </header>
 
+    <main class="profile-page">
+        <div class="container">
+            <div class="profile-card">
+                {% if customer %}
+                <div class="profile-banner">
+                    <div class="profile-avatar">
+                        {{ customer.cname|slice:":1"|upper }}
+                    </div>
+                    <div class="profile-banner-text">
+                        <h1>{{ customer.cname }}</h1>
+                        <p><i class="fa-solid fa-circle-check" style="color: var(--success);"></i> Verified FoodMania Member</p>
+                    </div>
+                </div>
+                <div class="profile-body">
+                    <div class="profile-info-list">
+                        <div class="profile-info-item">
+                            <div class="profile-info-icon"><i class="fa-solid fa-envelope"></i></div>
+                            <div>
+                                <div class="profile-info-label">Email Address</div>
+                                <div class="profile-info-value">{{ customer.email_id }}</div>
+                            </div>
+                        </div>
+                        <div class="profile-info-item">
+                            <div class="profile-info-icon"><i class="fa-solid fa-phone"></i></div>
+                            <div>
+                                <div class="profile-info-label">Phone Number</div>
+                                <div class="profile-info-value">{{ customer.phone_number }}</div>
+                            </div>
+                        </div>
+                        <div class="profile-info-item">
+                            <div class="profile-info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <div class="profile-info-label">Delivery Address</div>
+                                <div class="profile-info-value">{{ customer.address }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-actions">
+                        <a href="{% url 'index' %}" class="btn btn-primary">
+                            <i class="fa-solid fa-utensils"></i> Order Food
+                        </a>
+                        <a href="{% url 'cart_detail' %}" class="btn btn-outline">
+                            <i class="fa-solid fa-cart-shopping"></i> View Cart
+                        </a>
+                        <a href="{% url 'logout' %}" class="btn btn-danger" style="margin-left: auto;">
+                            <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                        </a>
+                    </div>
+                </div>
+                {% elif error %}
+                <div class="profile-empty">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <h2>Something went wrong</h2>
+                    <p>{{ error }}</p>
+                    <a href="{% url 'login' %}" class="btn btn-primary">Go to Login</a>
+                </div>
+                {% else %}
+                <div class="profile-empty">
+                    <i class="fa-solid fa-user-lock"></i>
+                    <h2>You're not signed in</h2>
+                    <p>Please log in to view your profile details and manage your orders.</p>
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login Now
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="logo-footer"><i class="fa-solid fa-utensils"></i> FoodMania</div>
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
+        </div>
+    </footer>
 </body>
 
 </html>

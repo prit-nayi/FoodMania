@@ -4,87 +4,190 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Mania</title>
+    <title>FoodMania — Fresh Food Delivered Fast</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <meta name="theme-color" content="#1a1a2e">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'base.css' %}?v=20261129">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=20261129">
 </head>
 
 <body>
-    <div class="wrap-container">
+    <section class="hero-section">
         <header>
             <div class="container">
                 <nav>
-                    <div class="logo">Food-Mania</div>
+                    <a href="{% url 'index' %}" class="logo">
+                        <i class="fa-solid fa-utensils"></i> Food<span>Mania</span>
+                    </a>
                     <ul>
-                        <li><a href="{% url 'index' %}">Home</a></li>
-                        <li><a href="{% url 'aboutus' %}">About Us</a></li>
-                        <li><a href="{% url 'cart_detail' %}">Cart</a></li>
-                        <li><a href="{% url 'profile' %}">Profile</a></li>
+                        <li><a href="{% url 'index' %}" class="active"><i class="fa-solid fa-house"></i> Home</a></li>
+                        <li><a href="{% url 'aboutus' %}"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+                        <li>
+                            <a href="{% url 'cart_detail' %}" class="nav-cart-wrapper">
+                                <i class="fa-solid fa-cart-shopping"></i> Cart
+                                {% if request.session.cart %}
+                                <span class="nav-cart-badge">{{ request.session.cart|length }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        {% if request.session.login %}
+                        <li><a href="{% url 'profile' %}" class="nav-btn"><i class="fa-solid fa-user"></i> Profile</a></li>
+                        {% else %}
+                        <li><a href="{% url 'login' %}" class="nav-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                        {% endif %}
                     </ul>
                 </nav>
-                <div class="header-content">
-                    <h1>Your favorite food, delivered fast!</h1>
-                    <p>Order now and enjoy delicious meals at the comfort of your home.</p>
-                </div>
             </div>
         </header>
-    </div>
-    
-    <main>
+
+        <div class="hero-content container">
+            <span class="hero-eyebrow">
+                <i class="fa-solid fa-bolt"></i> Fast &amp; Fresh Delivery
+            </span>
+            <h1 class="hero-title">Your Favorite Food,<br><span>Delivered Fast!</span></h1>
+            <p class="hero-subtitle">
+                Discover top local restaurants, explore curated menus, and enjoy hot, delicious meals right at your doorstep.
+            </p>
+            <form class="hero-search" onsubmit="return filterRestaurants(event)">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="restaurant-search" placeholder="Search restaurants by name or location..." aria-label="Search restaurants">
+                <button type="submit" class="search-btn">Search</button>
+            </form>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong>{{ restaurants|length }}+</strong>
+                    <span>Partner Restaurants</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>30 min</strong>
+                    <span>Avg. Delivery</span>
+                </div>
+                <div class="hero-stat">
+                    <strong>4.8 ★</strong>
+                    <span>Customer Rating</span>
+                </div>
+            </div>
+        </div>
+
+        <a href="#popular" class="hero-scroll" aria-label="Scroll down">
+            <i class="fa-solid fa-chevron-down"></i>
+        </a>
+    </section>
+
+    <main class="page-main">
         <div class="container">
-            <section class="popular-foods">
-                <h2 class="title-text">Popular Restaurant </h2>
-                <br>
-                <div class="food-items-wrapper">
-                    <div class="food-list">
+            <section class="popular-section" id="popular">
+                <div class="popular-section-header">
+                    <div>
+                        <h2 class="section-title">Popular Restaurants</h2>
+                        <p class="section-subtitle">Handpicked favorites loved by foodies near you</p>
+                    </div>
+                    <a href="#all-restaurants" class="see-all">See All <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="popular-scroll-wrapper">
+                    <div class="popular-list">
                         {% for res in pop_res %}
-                        <div class="food-item">
-                            <a href="{% url 'restaurant_detail' res.id %}">
-                                <div class="food-image">
-                                    <img src="{{ res.rest_image.url }}" alt="{{ res.name }}">
-                                </div>
-                            </a>
-                            <div class="food-desc">
-                                <h3 class="food-name"><big>{{ res.name}}</big></h3>
-                                <h2> open : {{ res.opening_time}} | close : {{ res.closing_time }}</h2>
-                                <p><b>{{ res.address }}</b></p>
+                        <a href="{% url 'restaurant_detail' res.id %}" class="pop-card">
+                            <div class="pop-card-img">
+                                {% if res.rest_image %}
+                                <img src="{{ res.rest_image.url }}" alt="{{ res.name }}">
+                                {% else %}
+                                <img src="{% static 'images/restaurant1.avif' %}" alt="{{ res.name }}">
+                                {% endif %}
+                                <span class="pop-badge"><i class="fa-solid fa-fire"></i> Popular</span>
                             </div>
-                        </div>
+                            <div class="pop-card-body">
+                                <h3 class="pop-card-name">{{ res.name }}</h3>
+                                <p class="pop-card-hours">
+                                    <i class="fa-regular fa-clock"></i>
+                                    {{ res.opening_time }} – {{ res.closing_time }}
+                                </p>
+                                <p class="pop-card-address">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    <span>{{ res.address }}</span>
+                                </p>
+                            </div>
+                        </a>
+                        {% empty %}
+                        <p class="text-secondary">No popular restaurants available yet.</p>
                         {% endfor %}
-                       
                     </div>
                 </div>
             </section>
-            
-            <h2 class="title-text">All Restaurants</h2>
-          
 
-            <section class="restaurants">
-                <div class="grid-items-wrapper">
-                    <div class="grid-container">
-                        {% for restaurant in restaurants %}
-                        
-                        <a href="{% url 'restaurant_detail' restaurant.id %}" style="text-decoration: none;">
-                        <div class="grid-item">
-                            <img src="{{ restaurant.rest_image.url }}" alt="{{ restaurant.name }}">
-                                <h2>{{ restaurant.name }}</h2>
-                                <h3 class="open-close"> open : {{ restaurant.opening_time}} |
-                                   close : {{ restaurant.closing_time }}</h3>
-                                <p>{{ restaurant.address }}</p>
-                        </div>
-                        </a>
-                        {% endfor %}
+            <section class="all-restaurants-section" id="all-restaurants">
+                <div class="popular-section-header">
+                    <div>
+                        <h2 class="section-title">All Restaurants</h2>
+                        <p class="section-subtitle">Browse every kitchen ready to serve you today</p>
                     </div>
+                </div>
+
+                <div class="restaurants-grid" id="restaurants-grid">
+                    {% for restaurant in restaurants %}
+                    <a href="{% url 'restaurant_detail' restaurant.id %}" class="rest-card" data-name="{{ restaurant.name|lower }}" data-address="{{ restaurant.address|lower }}">
+                        <div class="rest-card-img">
+                            {% if restaurant.rest_image %}
+                            <img src="{{ restaurant.rest_image.url }}" alt="{{ restaurant.name }}">
+                            {% else %}
+                            <img src="{% static 'images/restaurant2.avif' %}" alt="{{ restaurant.name }}">
+                            {% endif %}
+                            <span class="rest-status open">Open</span>
+                            <span class="rest-rating"><i class="fa-solid fa-star"></i> 4.8</span>
+                        </div>
+                        <div class="rest-card-body">
+                            <h3 class="rest-card-name">{{ restaurant.name }}</h3>
+                            <p class="rest-card-hours">
+                                <i class="fa-regular fa-clock"></i>
+                                Open: {{ restaurant.opening_time }} | Close: {{ restaurant.closing_time }}
+                            </p>
+                            <p class="rest-card-address">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span>{{ restaurant.address }}</span>
+                            </p>
+                        </div>
+                        <div class="rest-card-footer">
+                            <span class="text-secondary" style="font-size: 0.82rem;"><i class="fa-solid fa-motorcycle"></i> Fast Delivery</span>
+                            <span class="order-btn">View Menu <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <p class="text-secondary">No restaurants registered yet.</p>
+                    {% endfor %}
                 </div>
             </section>
         </div>
     </main>
 
-    <footer>
-        <div class="footer">
-            <p>&copy; 2025 Food Mania. All rights reserved. </p>
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="logo-footer"><i class="fa-solid fa-utensils"></i> FoodMania</div>
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
         </div>
     </footer>
+
+    <script>
+        function filterRestaurants(e) {
+            if (e) e.preventDefault();
+            const query = document.getElementById('restaurant-search').value.trim().toLowerCase();
+            const cards = document.querySelectorAll('#restaurants-grid .rest-card');
+            cards.forEach(card => {
+                const name = card.dataset.name || '';
+                const addr = card.dataset.address || '';
+                card.style.display = (!query || name.includes(query) || addr.includes(query)) ? '' : 'none';
+            });
+            document.getElementById('all-restaurants').scrollIntoView({ behavior: 'smooth' });
+            return false;
+        }
+        document.getElementById('restaurant-search').addEventListener('input', () => filterRestaurants());
+    </script>
 </body>
 
 </html>

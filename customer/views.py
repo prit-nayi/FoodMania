@@ -10,7 +10,6 @@ from django.utils import timezone
 from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.core.mail import send_mail
-from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
 # Create your views here.
@@ -27,7 +26,7 @@ def index(request):
     return render(request, 'index.html', context)
 
 def food_detail(request, food_id):
-    food = Food.objects.get(id=food_id)
+    food = get_object_or_404(Food, id=food_id)
     return render(request, 'food_detail.html', {'food': food})
 
 def restaurant_detail(request, restaurant_id):
@@ -42,17 +41,25 @@ def restaurant_detail(request, restaurant_id):
         'restaurant': restaurant,
         'menus': menus,
         'food_items': food_items,
+        'cart': Cart(request),
     })
 
 def login(request):
+    # NOTE: Despite the name, this view handles customer *registration* (signup form submission).
+    # Actual login is handled by the `profile` view. Routes are preserved as-is.
     if request.method == 'POST':
-        username =request.POST['name']
-        email =request.POST['email']
-        phone =request.POST['ph']
-        address =request.POST['add']
-        password =request.POST['psw']
+        username = request.POST['name']
+        email = request.POST['email']
+        phone = request.POST['ph']
+        address = request.POST['add']
+        password = request.POST['psw']
 
-        user_data = Customer(cname=username,phone_number=phone,email_id=email,address=address,password=password)
+        # Bug D fix: prevent duplicate usernames
+        if User.objects.filter(username=username).exists() or Customer.objects.filter(cname=username).exists():
+            messages.error(request, 'An account with that username already exists. Please choose a different username.')
+            return redirect('signup')
+
+        user_data = Customer(cname=username, phone_number=phone, email_id=email, address=address, password=password)
         user_data.save()
 
         user = User.objects.create(
@@ -60,16 +67,16 @@ def login(request):
             email=email,
             password=make_password(password)  # Hash the password for security
         )
-        return render(request,'login.html')
-    return render(request,'login.html')
-def signup(request):
+        return render(request, 'login.html')
+    return render(request, 'login.html')
 
-    return render(request,'signup.html')
+def signup(request):
+    return render(request, 'signup.html')
 
 def logout(request):
     request.session.clear()
-    return render(request,'login.html')
-    
+    return render(request, 'login.html')
+
 
 def profile(request):
     # Check if the user is already logged in
@@ -87,7 +94,7 @@ def profile(request):
 
     if request.method == 'POST':
         uname = request.POST['name']
-        password = request.POST['psw'] 
+        password = request.POST['psw']
         try:
             user = User.objects.get(username=uname)
             if user.check_password(password):
@@ -108,16 +115,25 @@ def profile(request):
     return render(request, 'profile.html', context)
 
 def aboutus(request):
-    
-    return render(request,'aboutus.html')
+    return render(request, 'aboutus.html')
 
 @require_POST
 def cart_add(request, food_id):
-    cart = Cart(request) 
-    food = Food.objects.get(id=food_id)
-    quantity = int(request.POST.get('quantity', 1))
-    cart.add(food, quantity)
-    return redirect('cart_detail')
+    cart = Cart(request)
+    food = get_object_or_404(Food, id=food_id)
+    restaurant_id = food.category.menu.restaurant_id
+    try:
+        quantity = int(request.POST.get('quantity', 1))
+    except (TypeError, ValueError):
+        messages.error(request, 'Invalid quantity.')
+        return redirect('restaurant_detail', restaurant_id=restaurant_id)
+    success, message = cart.add(food, quantity)
+    # Bug H fix: show a message if the quantity was capped or unique-items limit hit
+    if not success:
+        messages.warning(request, message)
+    else:
+        messages.success(request, f'{food.food_name} added to cart.')
+    return redirect('restaurant_detail', restaurant_id=restaurant_id)
 
 @require_POST
 def cart_remove(request, food_id):
@@ -128,7 +144,6 @@ def cart_remove(request, food_id):
     food = get_object_or_404(Food, id=food_id)
     cart.remove(food)
     return redirect('cart_detail')
-
 
 
 def cart_detail(request):
@@ -148,14 +163,21 @@ def cart_detail(request):
 def payment(request):
     # Get the cart from the session
     cart = Cart(request)
-    
+    if not cart:
+        messages.warning(request, 'Your cart is empty. Please add items before proceeding to payment.')
+        return redirect('cart_detail')
+
     # Check if the customer is logged in
     if 'customer_name' not in request.session:
         messages.error(request, 'You need to log in to place an order.')
         return redirect('login')
-        
+
     custname = request.session['customer_name']
-    cust = Customer.objects.get(cname=custname)
+    try:
+        cust = Customer.objects.get(cname=custname)
+    except Customer.DoesNotExist:
+        messages.error(request, 'Customer account not found. Please log in again.')
+        return redirect('login')
     # Get today's date for the order date input field
     today = timezone.now().date()
 
@@ -176,7 +198,7 @@ def process_payment(request):
     # Get form data
     customization = request.POST.get('customization', '')
     booking_date_str = request.POST.get('booking_date', '')
-    delivery_address = request.POST.get('delivery-address')
+    delivery_address = (request.POST.get('delivery-address') or '').strip()
     if booking_date_str:
         try:
             booking_date = timezone.datetime.strptime(booking_date_str, '%Y-%m-%d').date()
@@ -186,16 +208,22 @@ def process_payment(request):
     else:
         booking_date = timezone.now().date()
     payment_method = request.POST.get('payment_method')
+    if not payment_method:
+        messages.error(request, 'Please select a payment method.')
+        return redirect('payment')
 
     # Calculate total amount
     total_amount = cart.get_total_price()
 
-    # Get the customer and restaurant (for simplicity, assume they are available in the session)
-    customer_id = request.session.get('customer_id')  # Assuming customer ID is stored in the session
+    # Get the customer and restaurant
+    customer_id = request.session.get('customer_id')
+    if not customer_id:
+        messages.error(request, 'You need to log in to place an order.')
+        return redirect('login')
     # Get the restaurant ID from the first item in the cart
-    
+
     first_item = next(iter(cart))
-    restaurant_id = first_item['food'].category.menu.restaurant.id  # Assuming restaurant ID is stored in the session
+    restaurant_id = first_item['food'].category.menu.restaurant.id
 
     # Ensure customer and restaurant exist
     try:
@@ -204,6 +232,9 @@ def process_payment(request):
     except (Customer.DoesNotExist, Restaurant.DoesNotExist):
         messages.error(request, 'Invalid customer or restaurant.')
         return redirect('cart_detail')
+
+    if not delivery_address:
+        delivery_address = customer.address
 
     # Create the order
     order = Order.objects.create(
@@ -214,38 +245,38 @@ def process_payment(request):
         customization=customization,
         payment_method=payment_method,
         booking_date=booking_date,
-        cus_id = customer,
+        cus_id=customer,
         res_id=restaurant,
     )
     order.items.set([item['food'] for item in cart])  # Use set() to assign the many-to-many relationship
 
     # Clear the cart
     cart.clear()
-    global customer_delivery_address
+
+    # Bug E fix: store delivery address only in session (removed global dict anti-pattern)
     request.session['delivery_address'] = delivery_address
-    customer_delivery_address = {
-        'address' : delivery_address
-    }
-    
+
     # Redirect to a success page
-    return redirect('order_success', order_id=order.oid )
+    return redirect('order_success', order_id=order.oid)
 
 def order_success(request, order_id):
     # Get the order details
     order = get_object_or_404(Order, oid=order_id)
-    add = customer_delivery_address['address']
+    # Bug A fix: read delivery address from session instead of a global variable
+    add = request.session.get('delivery_address', '')
     # Pass the order details to the template
     context = {
         'order': order,
-        'address' : add
+        'address': add
     }
     return render(request, 'order_success.html', context)
 
 
 def download_bill(request, order_id):
     # Fetch the order
-    order = Order.objects.get(oid=order_id)
+    order = get_object_or_404(Order, oid=order_id)
 
+    # Bug B fix: display each item with the total order amount (flat quantity on Order model)
     items_with_totals = []
     for item in order.items.all():
         total_price = item.food_price * order.quantity
@@ -256,9 +287,16 @@ def download_bill(request, order_id):
             'total_price': total_price,
         })
 
+    # Bug F fix: fallback to customer's registered address if session has expired
+    add = request.session.get('delivery_address')
+    if add is None:
+        try:
+            add = order.cus_id.address
+        except Exception:
+            add = ''
+
     # Render the HTML template
-    add = request.session['delivery_address']
-    html_string = render_to_string('bill.html', {'order': order , 'address' : add , 'items_with_totals': items_with_totals,})
+    html_string = render_to_string('bill.html', {'order': order, 'address': add, 'items_with_totals': items_with_totals})
 
     response = HttpResponse(html_string, content_type='text/html')
     response['Content-Disposition'] = f'attachment; filename="bill_order_{order.oid}.html"'

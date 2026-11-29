@@ -4,69 +4,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us - Food Mania</title>
+    <title>About Us — FoodMania</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'aboutus.css' %}">
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'base.css' %}?v=20261129">
+    <link rel="stylesheet" href="{% static 'aboutus.css' %}?v=20261129">
 </head>
 
 <body>
-<div class="wrap-container">
     <header>
-        <div class="nav-container">
+        <div class="container">
             <nav>
-                <div class="logo">Food-Mania</div>
+                <a href="{% url 'index' %}" class="logo">
+                    <i class="fa-solid fa-utensils"></i> Food<span>Mania</span>
+                </a>
                 <ul>
-                    <li><a href="{% url 'index' %}">Home</a></li>
-                    <li><a href="#">About Us</a></li>
-                    <li><a href="{% url 'cart_detail' %}">Cart</a></li>
-                    <li><a href="{% url 'login' %}">Profile</a></li>
+                    <li><a href="{% url 'index' %}"><i class="fa-solid fa-house"></i> Home</a></li>
+                    <li><a href="{% url 'aboutus' %}" class="active"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+                    <li><a href="{% url 'cart_detail' %}"><i class="fa-solid fa-cart-shopping"></i> Cart</a></li>
+                    {% if request.session.login %}
+                    <li><a href="{% url 'profile' %}" class="nav-btn"><i class="fa-solid fa-user"></i> Profile</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}" class="nav-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    {% endif %}
                 </ul>
             </nav>
-            <div class="header-content">
-                <h1>Your favorite food, delivered fast!</h1>
-                <p>Order now and enjoy delicious meals at the comfort of your home.</p>
-            </div>
         </div>
     </header>
-</div>
 
-    <div class="container">
-        <div class="about-section">
-            <h1>About Us</h1>
-            <p>
-                Welcome to <strong>Food Mania</strong>, where passion for food meets exceptional service.
-                Our journey began in 2024 with a simple mission: to deliver delicious, high-quality meals
-                that bring people together. From our humble beginnings, we have grown into a beloved
-                restaurant known for our innovative dishes and warm hospitality.
-            </p>
-            <p>
-                At Food Mania, we believe that food is more than just sustenance—it's an experience.
-                Our chefs use only the freshest ingredients to create mouthwatering dishes that cater
-                to every palate. Whether you're dining in or ordering online, we strive to make every
-                meal memorable.
-            </p>
-
-            <h2>Our Mission</h2>
-            <p>
-                Our mission is to provide our customers with an unforgettable dining experience.
-                We are committed to using sustainable practices, supporting local farmers, and
-                delivering exceptional service with every order.
-            </p>
-
-            <h2>Our Team</h2>
-            <div class="team-section">
-                <div class="team-member">
-                    <img src="/static/images/profile-pic.jpg" alt="Prit Nayi">
-                    <h3>Prit Nayi</h3>
-                    <p>Lead Developer</p>
-                </div>
-            </div>
+    <section class="about-hero">
+        <div class="container">
+            <h1>About FoodMania</h1>
+            <p>Connecting food lovers with the finest local kitchens—fresh ingredients, fast delivery, and unforgettable flavors.</p>
         </div>
-    </div>
+    </section>
 
-    <div class="footer">
-        <p>&copy; 2025 Food Mania. All rights reserved. </p>
-    </div>
+    <main class="about-main">
+        <div class="container">
+            <section class="about-story-card">
+                <h2>Our Story</h2>
+                <p>
+                    Welcome to <strong>FoodMania</strong>, where passion for food meets exceptional service.
+                    Our journey began in 2024 with a simple mission: to deliver delicious, high-quality meals
+                    that bring people together. From our humble beginnings, we have grown into a trusted platform
+                    connecting communities with beloved local restaurants.
+                </p>
+                <p>
+                    At FoodMania, we believe that food is more than just sustenance—it's an experience.
+                    Our partner chefs use fresh ingredients to craft mouthwatering dishes that cater
+                    to every palate. Whether you're ordering for one or hosting a feast, we strive to make every
+                    meal memorable.
+                </p>
+            </section>
+
+            <section class="mission-grid">
+                <div class="mission-card">
+                    <div class="mission-icon"><i class="fa-solid fa-leaf"></i></div>
+                    <h3>Fresh Ingredients</h3>
+                    <p>Partnering with kitchens committed to quality, hygiene, and locally sourced produce.</p>
+                </div>
+                <div class="mission-card">
+                    <div class="mission-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <h3>Lightning Delivery</h3>
+                    <p>Streamlined ordering from kitchen to doorstep so your food arrives piping hot.</p>
+                </div>
+                <div class="mission-card">
+                    <div class="mission-icon"><i class="fa-solid fa-heart"></i></div>
+                    <h3>Customer First</h3>
+                    <p>Transparent pricing, instant digital billing, and dedicated support with every order.</p>
+                </div>
+            </section>
+
+            <section class="text-center">
+                <h2 class="section-title">Our Team</h2>
+                <p class="section-subtitle mb-4">The people building FoodMania</p>
+                <div class="team-section">
+                    <div class="team-member">
+                        <img src="{% static 'images/profile-pic.jpg' %}" alt="Prit Nayi">
+                        <h3>Prit Nayi</h3>
+                        <p>Lead Developer</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="logo-footer"><i class="fa-solid fa-utensils"></i> FoodMania</div>
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
+        </div>
+    </footer>
 </body>
 
 </html>

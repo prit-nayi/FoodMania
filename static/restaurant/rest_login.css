@@ -1,77 +1,272 @@
+/* =============================================
+   FoodMania Restaurant Login CSS
+   Design System: #FF6B35 | #1a1a2e | #F7C59F
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #FF6B35;
+  --primary-dark: #e55a26;
+  --secondary: #1a1a2e;
+  --accent: #F7C59F;
+  --bg: #f8f9fa;
+  --white: #ffffff;
+  --text: #333344;
+  --muted: #6c757d;
+  --border: #e0e0e0;
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background: url('/static/images/image1.png') no-repeat center center fixed;
-    background-size: cover;
-    background-color: rgba(255, 255, 255, 0.5);
-    margin: 0;
-    padding: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #2d2d4e 50%, #1a1a2e 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  padding: 20px;
 }
 
+/* ---- Split Layout ---- */
 .container {
-    height: 25rem;
-    width: 300px;
-    background-color: transparent;
-    backdrop-filter: blur(10px);
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    text-align: center;
+  display: flex;
+  width: 100%;
+  max-width: 900px;
+  min-height: 520px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
 }
-.container p{
-    color: white;
-        font-weight: 700;
-        font-size: large;
+
+/* ---- Left Brand Panel ---- */
+.brand-panel {
+  flex: 1;
+  background: linear-gradient(160deg, var(--primary) 0%, #e55a26 60%, #c94a1e 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 36px;
+  color: white;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
 }
+
+.brand-panel::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+
+.brand-panel::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+
+.brand-logo {
+  font-size: 3.5rem;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.brand-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 1;
+  letter-spacing: -0.5px;
+}
+
+.brand-subtitle {
+  font-size: 0.95rem;
+  opacity: 0.88;
+  line-height: 1.6;
+  position: relative;
+  z-index: 1;
+  max-width: 220px;
+}
+
+.brand-features {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+  text-align: left;
+  width: 100%;
+  max-width: 220px;
+}
+
+.brand-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  opacity: 0.9;
+}
+
+.brand-feature i {
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+/* ---- Right Form Panel ---- */
+.form-panel {
+  flex: 1;
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 44px;
+}
+
+.form-panel h2 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.form-panel .subtitle {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+/* Keep old .container h2 for backward compat if no brand-panel */
+.container > h2 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.75rem;
+  color: var(--secondary);
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+form {
+  width: 100%;
+}
+
 .form-group {
-    margin-bottom: 10px;
-    color: white;
-    font-weight:700;
-    font-size:large;
+  margin-bottom: 20px;
 }
 
-h2 {
-    margin-bottom: 20px;
-    color: white;
-    font-weight:900;
-    font-size:x-large;
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--secondary);
+  margin-bottom: 7px;
+  letter-spacing: 0.3px;
 }
 
-input[type="text"],
-input[type="password"] {
-    width: 100% ;
-    padding: 10px;
-    margin: 10px 0;
-    border: 1px solid #cccccc;
-    border-radius: 4px;
-    box-sizing: border-box; 
+.form-group input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: #fafafa;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  outline: none;
 }
 
-button {
-    width: 100%;
-    padding: 10px;
-    background-color: #28a745;
-    border: none;
-    border-radius: 4px;
-    color: #ffffff;
-    font-size: 16px;
-    cursor: pointer;
+.form-group input:focus {
+  border-color: var(--primary);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(255,107,53,0.12);
 }
 
-button:hover {
-    background-color: #218838;
+button[type="submit"] {
+  width: 100%;
+  padding: 13px;
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-btn);
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(255,107,53,0.35);
+  margin-top: 8px;
+  letter-spacing: 0.3px;
 }
 
-a {
-    display: block;
-    margin-top: 10px;
-    color: #0fc8d5;
-    text-decoration: none;
+button[type="submit"]:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(255,107,53,0.4);
 }
 
-a:hover {
-    text-decoration: underline;
+/* ---- Messages ---- */
+.messages {
+  margin-top: 20px;
+  width: 100%;
+}
+
+.messages div {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+  background: #fff3f0;
+  color: #c0392b;
+  border-left: 3px solid #c0392b;
+}
+
+.messages .success {
+  background: #f0fff4;
+  color: #27ae60;
+  border-left-color: #27ae60;
+}
+
+/* ---- Register Link ---- */
+p {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+p a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+p a:hover { color: var(--primary-dark); text-decoration: underline; }
+
+/* ---- Responsive ---- */
+@media (max-width: 680px) {
+  .container { flex-direction: column; max-width: 420px; }
+  .brand-panel { padding: 32px 24px; min-height: 180px; }
+  .brand-title { font-size: 1.5rem; }
+  .brand-features { display: none; }
+  .form-panel { padding: 36px 28px; }
 }

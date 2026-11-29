@@ -1,205 +1,308 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Poppins", sans-serif;
+/* =============================================
+   FoodMania Restaurant Register CSS
+   Design System: #FF6B35 | #1a1a2e | #F7C59F
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #FF6B35;
+  --primary-dark: #e55a26;
+  --secondary: #1a1a2e;
+  --accent: #F7C59F;
+  --bg: #f8f9fa;
+  --white: #ffffff;
+  --text: #333344;
+  --muted: #6c757d;
+  --border: #e0e0e0;
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  --shadow-hover: 0 8px 32px rgba(255,107,53,0.18);
 }
 
 body {
-    background-image: url(/static/images/image1.png);
-    background-repeat: no-repeat;
-    background-size: cover;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #f8f9fa 0%, #fff3ee 100%);
+  min-height: 100vh;
+  color: var(--text);
 }
 
+/* ---- Layout ---- */
 .container {
-    display: flex;
-    width: 90%;
-    height: 50rem;
-    max-width: 1200px;
-    gap: 50px;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  min-height: 100vh;
 }
 
+/* ---- Left Panel (Progress) ---- */
 .left {
-    padding: 20px;
-    width: 35%;
-    height: 350px;
-    border-radius: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background-color: transparent();
-    backdrop-filter: blur(15px);
-    box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.15);
+  width: 280px;
+  background: var(--secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 48px 0 32px;
+  position: relative;
+  flex-shrink: 0;
 }
 
-.right {
-    padding: 20px;
-    width: 70%;
-    border-radius: 10px;
-    background-color: transparent();
-    backdrop-filter: blur(20px);
-    box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.15);
+.left::before {
+  content: '🍔';
+  font-size: 2.5rem;
+  text-align: center;
+  display: block;
+  margin-bottom: 8px;
 }
 
+.left::after {
+  content: 'FoodMania Partner';
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  display: block;
+  margin-bottom: 48px;
+  letter-spacing: 0.5px;
+}
+
+/* Progress Steps */
 .progress-bar {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 24px;
+  counter-reset: step;
 }
 
 .progress-option {
-    padding: 15px;
-    width: 90%;
-    text-align: center;
-    border-radius: 8px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.3s ease-in-out;
+  position: relative;
+  padding: 18px 20px 18px 56px;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius-card);
+  transition: all 0.3s ease;
+  margin-bottom: 8px;
+  counter-increment: step;
+}
+
+.progress-option::before {
+  content: counter(step);
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: all 0.3s ease;
 }
 
 .progress-option:hover {
-    background-color: #555;
-    color: white;
+  background: rgba(255,107,53,0.15);
+  color: var(--white);
 }
 
 .progress-option.active {
-    background-color: #28a745;
-    color: white;
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: 0 4px 16px rgba(255,107,53,0.4);
+}
+
+.progress-option.active::before {
+  background: rgba(255,255,255,0.3);
+  color: white;
+}
+
+.progress-option.completed {
+  color: rgba(255,255,255,0.8);
+}
+
+.progress-option.completed::before {
+  content: '✓';
+  background: #2ecc71;
+  color: white;
+}
+
+/* ---- Right Panel ---- */
+.right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  overflow-y: auto;
 }
 
 .forms-container {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  width: 100%;
+  max-width: 580px;
 }
 
+/* ---- Form Steps ---- */
 .form {
-    display: none;
-    padding: 15px;
-    border-radius: 10px;
+  display: none;
+  background: var(--white);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: 40px 40px 32px;
+  animation: fadeIn 0.4s ease;
 }
 
-.form.active {
-    display: block;
+.form.active-form {
+  display: block;
 }
 
-h1,
-h2 {
-    text-align: center;
-    color: white;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
+.form h1,
+.form h2 {
+  font-family: 'Poppins', sans-serif;
+  color: var(--secondary);
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--border);
+  font-size: 1.5rem;
+  position: relative;
+}
+
+.form h1::after,
+.form h2::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 56px;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+
+/* ---- Form Fields ---- */
 label {
-    display: block;
-    font-size: 14px;
-    margin-bottom: 5px;
-    color: white;
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--secondary);
+  margin-bottom: 6px;
+  margin-top: 18px;
+  letter-spacing: 0.3px;
 }
+
+label:first-of-type { margin-top: 0; }
 
 input[type="text"],
 input[type="email"],
 input[type="tel"],
-input[type="file"],
-input[type="time"],
 input[type="password"],
-input[type="number"] {
-    background-color: white;
-    width: 100%;
-    padding: 8px;
-    margin: 10px 0;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: 14px;
-    transition: 0.3s ease-in-out;
+input[type="time"],
+input[type="file"] {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-btn);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: #fafafa;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  outline: none;
 }
 
-input:invalid {
-    border-color: red;
+input:focus {
+  border-color: var(--primary);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(255,107,53,0.12);
 }
 
-input:valid {
-    border-color: green;
+input[type="file"] {
+  padding: 8px 14px;
+  cursor: pointer;
 }
 
-button {
-    background-color: #28a745;
-    color: white;
-    width: 100%;
-    padding: 12px;
-    border-radius: 5px;
-    border: none;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: 0.3s ease-in-out;
-
+#passwordMessage {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  min-height: 20px;
 }
 
-
+/* ---- Buttons ---- */
 .wrap-btn {
-    margin-top: 20px;
-    display: flex;
-    gap: 10px;
-    align-items: center;
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+  justify-content: flex-end;
 }
 
 .next-btn,
-input[type="submit"] {
-    width: 250px;
-    background-color: #28a745;
-    color: white;
+.prev-btn,
+button[type="submit"],
+#submit-btn {
+  padding: 11px 28px;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  letter-spacing: 0.3px;
+}
+
+.next-btn,
+button[type="submit"],
+#submit-btn {
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: 0 4px 14px rgba(255,107,53,0.35);
 }
 
 .next-btn:hover,
-input[type="submit"]:hover {
-    background-color: #218838;
+button[type="submit"]:hover,
+#submit-btn:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
 }
 
 .prev-btn {
-    width: 250px;
-    background-color: #6c757d;
-    color: white;
+  background: transparent;
+  color: var(--muted);
+  border: 2px solid var(--border);
 }
 
 .prev-btn:hover {
-    background-color: #5a6268;
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
-.button-group {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
+#submit-btn {
+  width: auto !important;
+  min-width: 150px;
 }
 
+/* ---- Responsive ---- */
 @media (max-width: 768px) {
-    .container {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .left,
-    .right {
-        width: 100%;
-    }
-
-    input {
-        font-size: 16px;
-    }
-}
-
-@media (max-width: 480px) {
-    .form {
-        padding: 15px;
-    }
+  .container { flex-direction: column; }
+  .left { width: 100%; padding: 24px 16px 16px; }
+  .left::before, .left::after { display: none; }
+  .progress-bar { flex-direction: row; gap: 8px; }
+  .progress-option { padding: 10px 12px 10px 36px; font-size: 0.75rem; }
+  .progress-option::before { left: 10px; width: 22px; height: 22px; font-size: 0.7rem; }
+  .right { padding: 24px 16px; }
+  .form { padding: 28px 20px 24px; }
 }

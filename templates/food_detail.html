@@ -4,79 +4,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ food.name }} - Food Detail</title>
-    <link rel="stylesheet" href="/static/food_detail.css"> 
+    <title>{{ food.food_name }} — FoodMania</title>
+    {% load static %}
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'base.css' %}?v=20261129">
+    <link rel="stylesheet" href="{% static 'food_detail.css' %}?v=20261129">
 </head>
 
 <body>
-    <div class="food-detail-container">
-        <div class="food-image">
-            <img src="{{ food.image.url }}" alt="{{ food.name }}">
-        </div>
-
-        <div class="food-info">
-            <h1 class="food-name">{{ food.name }}</h1>
-            <p class="food-description">{{ food.description }}</p>
-            <p class="food-price">₹{{ food.food_price }}</p>
-
-            <div class="cta-section">
-                <button class="order-button" onclick="order('{{food.name}}','{{food.price}}')">Order Now</button>
-                <p class="cta-note">Free delivery for orders above ₹150!</p>
-            </div>
-
-            <div class="ingredients-section">
-                <h2>Ingredients</h2>
-                <ul class="ingredients-list">
-                    <li>Fresh mozzarella cheese</li>
-                    <li>Tomatoes</li>
-                    <li>Fresh basil</li>
-                    <li>Olive oil</li>
-                    <li>Salt</li>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="{% url 'index' %}" class="logo">
+                    <i class="fa-solid fa-utensils"></i> Food<span>Mania</span>
+                </a>
+                <ul>
+                    <li><a href="{% url 'index' %}"><i class="fa-solid fa-house"></i> Home</a></li>
+                    <li><a href="{% url 'aboutus' %}"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+                    <li><a href="{% url 'cart_detail' %}"><i class="fa-solid fa-cart-shopping"></i> Cart</a></li>
+                    {% if request.session.login %}
+                    <li><a href="{% url 'profile' %}" class="nav-btn"><i class="fa-solid fa-user"></i> Profile</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}" class="nav-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    {% endif %}
                 </ul>
-            </div>
+            </nav>
+        </div>
+    </header>
 
-            <div class="rating-section">
-                <h2>Customer Reviews</h2>
-                <div class="rating">
-                    <span class="stars">★★★★☆</span>
-                    <span class="rating-value">4.2/5</span>
+    <main class="food-detail-page">
+        <div class="container">
+            <div class="food-detail-card">
+                <div class="food-detail-img">
+                    {% if food.image %}
+                    <img src="{{ food.image.url }}" alt="{{ food.food_name }}">
+                    {% else %}
+                    <img src="{% static 'images/food1.png' %}" alt="{{ food.food_name }}">
+                    {% endif %}
                 </div>
-                <div class="reviews">
-                    <div class="review">
-                        <p class="review-text">"This pizza is amazing! The flavors are so fresh and delicious."</p>
-                        <p class="review-author">- John D.</p>
-                    </div>
-                    <div class="review">
-                        <p class="review-text">"The best Margherita pizza I've ever had. Highly recommend!"</p>
-                        <p class="review-author">- Sarah L.</p>
-                    </div>
-                </div>
-            </div>
+                <div class="food-detail-body">
+                    <span class="badge {% if food.food_type == 'VEG' %}badge-success{% else %}badge-danger{% endif %}" style="align-self: flex-start; margin-bottom: 0.75rem;">
+                        {% if food.food_type == 'VEG' %}Vegetarian{% else %}Non-Vegetarian{% endif %}
+                    </span>
+                    <h1>{{ food.food_name }}</h1>
+                    <p class="food-detail-price">₹{{ food.food_price }}</p>
+                    <p class="food-detail-desc">{{ food.description|default:"Freshly prepared with authentic ingredients." }}</p>
 
-            <div class="related-food-section">
-                <h2>You Might Also Like</h2>
-                <div class="related-food-list">
-                    <div class="related-food-item">
-                        <img src="pepperoni_pizza.jpg" alt="Pepperoni Pizza">
-                        <p>Pepperoni Pizza</p>
-                    </div>
-                    <div class="related-food-item">
-                        <img src="veggie_pizza.jpg" alt="Veggie Pizza">
-                        <p>Veggie Pizza</p>
-                    </div>
-                    <div class="related-food-item">
-                        <img src="cheese_pizza.jpg" alt="Cheese Pizza">
-                        <p>Cheese Pizza</p>
-                    </div>
+                    <form action="{% url 'cart_add' food.id %}" method="POST" style="display: flex; gap: 0.75rem; align-items: center;">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="1" min="1" max="20" style="width: 90px; text-align: center;">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
-    </div>
-    <script>
-        function order(fname, fprice) {
-            alert("Thank you for ordering \n" + fname + " \n Price :- " + fprice);
-        }
-    </script>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="logo-footer"><i class="fa-solid fa-utensils"></i> FoodMania</div>
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
+        </div>
+    </footer>
 </body>
 
 </html>

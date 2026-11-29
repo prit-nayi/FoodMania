@@ -1,81 +1,157 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - Your Cart</title>
+    <title>Your Cart — FoodMania</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'cart_detail.css' %}">
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'base.css' %}?v=20261129">
+    <link rel="stylesheet" href="{% static 'cart_detail.css' %}?v=20261129">
 </head>
+
 <body>
-    <div class="wrap-container">
-        <header>
-            <div class="nav-container">
-                <nav>
-                    <div class="logo">Food-Mania</div>
-                    <ul>
-                        <li><a href="{% url 'index' %}">Home</a></li>
-                        <li><a href="#">About Us</a></li>
-                        <li><a href="{% url 'profile' %}">Profile</a></li>
-                        <li><a href="{% url 'cart_detail' %}">Cart</a></li>
-                    </ul>
-                </nav>
-                <div class="header-content">
-                    <h1>Your favorite food, delivered fast!</h1>
-                    <p>Order now and enjoy delicious meals at the comfort of your home.</p>
-                </div>
-            </div>
-        </header>
-    </div>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="{% url 'index' %}" class="logo">
+                    <i class="fa-solid fa-utensils"></i> Food<span>Mania</span>
+                </a>
+                <ul>
+                    <li><a href="{% url 'index' %}"><i class="fa-solid fa-house"></i> Home</a></li>
+                    <li><a href="{% url 'aboutus' %}"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+                    <li><a href="{% url 'cart_detail' %}" class="active"><i class="fa-solid fa-cart-shopping"></i> Cart</a></li>
+                    {% if request.session.login %}
+                    <li><a href="{% url 'profile' %}" class="nav-btn"><i class="fa-solid fa-user"></i> Profile</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}" class="nav-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="cart-page">
         <div class="container">
             {% if messages %}
-            <div class="messages">
+            <div class="mb-3">
                 {% for message in messages %}
-                <div class="{{ message.tags }}" style="color: red; font-weight: 700; font-size: 1.3rem;">{{ message }}</div>
+                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
                 {% endfor %}
             </div>
             {% endif %}
-        <h1 class="head">Your Cart</h1>
-        <table>
-            <thead>
-                <tr>
-                    <th>Food</th>
-                    <th>Quantity</th>
-                    <th>Price</th>
-                    <th>Total</th>
-                    <th>Remove</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for item in cart %}
-                <tr>
-                    <td>{{ item.food.food_name }}</td>
-                    <td>{{ item.quantity }}</td>
-                    <td>₹{{ item.price }}</td>
-                    <td>₹{{ item.total_price }}</td>
-                    <td>
-                        <form action="{% url 'cart_remove' item.food.id %}" method="post">
-                            {% csrf_token %}
-                            <button type="submit" class="btn-remove">Remove</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="3" class="total-row">Total</td>
-                    <td>₹{{ cart.get_total_price }}</td>
-                </tr>
-            </tfoot>
-        </table>
-        <div style="text-align: center;">
-            <a href="javascript:history.back()" class="btn-continue">Continue Shopping</a>
-            <a href="{% url 'payment' %}" class="btn-payment">Proceed to Payment</a>
+
+            <div class="cart-header">
+                <h1><i class="fa-solid fa-bag-shopping"></i> Your Cart</h1>
+                {% if restaurant %}
+                <span class="cart-restaurant-pill">
+                    <i class="fa-solid fa-store"></i> {{ restaurant.name }}
+                </span>
+                {% endif %}
+            </div>
+
+            {% if cart %}
+            <div class="cart-layout">
+                <div class="cart-table-card">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th>Food Item</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart %}
+                            <tr>
+                                <td>
+                                    <div class="cart-food-info">
+                                        {% if item.food.image %}
+                                        <img src="{{ item.food.image.url }}" alt="{{ item.food.food_name }}" class="cart-food-thumb">
+                                        {% else %}
+                                        <img src="{% static 'images/food1.png' %}" alt="{{ item.food.food_name }}" class="cart-food-thumb">
+                                        {% endif %}
+                                        <span class="cart-food-name">{{ item.food.food_name }}</span>
+                                    </div>
+                                </td>
+                                <td><span class="cart-qty-badge">{{ item.quantity }}</span></td>
+                                <td class="cart-price">₹{{ item.price }}</td>
+                                <td class="cart-subtotal">₹{{ item.total_price }}</td>
+                                <td>
+                                    <form action="{% url 'cart_remove' item.food.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-remove">
+                                            <i class="fa-solid fa-trash"></i> Remove
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <aside class="cart-summary-card">
+                    <h2>Order Summary</h2>
+                    <div class="summary-row">
+                        <span>Total Items</span>
+                        <strong>{{ cart|length }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery Fee</span>
+                        <span style="color: var(--success-dark); font-weight: 600;">FREE</span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span class="amount">₹{{ cart.get_total_price }}</span>
+                    </div>
+                    <div class="cart-limit-note">
+                        <i class="fa-solid fa-circle-info"></i> Max 20 units per item &amp; up to 15 unique items per order.
+                    </div>
+                    <div class="cart-actions">
+                        <a href="{% url 'payment' %}" class="btn btn-success btn-lg btn-block">
+                            Proceed to Payment <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        {% if restaurant %}
+                        <a href="{% url 'restaurant_detail' restaurant.id %}" class="btn btn-outline btn-block">
+                            <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+                        </a>
+                        {% else %}
+                        <a href="{% url 'index' %}" class="btn btn-outline btn-block">
+                            <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+                        </a>
+                        {% endif %}
+                    </div>
+                </aside>
+            </div>
+            {% else %}
+            <div class="empty-cart-card">
+                <div class="empty-cart-icon">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </div>
+                <h2>Your cart is empty</h2>
+                <p>Looks like you haven't added any delicious dishes yet. Explore restaurants and start ordering!</p>
+                <a href="{% url 'index' %}" class="btn btn-primary btn-lg">
+                    <i class="fa-solid fa-utensils"></i> Browse Restaurants
+                </a>
+            </div>
+            {% endif %}
         </div>
-    </div>
-    <div class="footer">
-        <p>&copy; 2025 Food Mania. All rights reserved. </p>
-    </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="logo-footer"><i class="fa-solid fa-utensils"></i> FoodMania</div>
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
+        </div>
+    </footer>
 </body>
+
 </html>

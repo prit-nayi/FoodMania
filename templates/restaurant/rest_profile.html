@@ -4,61 +4,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restaurant Profile</title>
+    <title>Restaurant Profile — FoodMania</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'restaurant/rest_profile.css' %}">
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'restaurant/rest_profile.css' %}?v=20261129">
 </head>
 
 <body>
-    <div class="wrap-container">
-        <header>
-            <div class="nav-container">
-                <nav>
-                    <div class="logo">Food-Mania</div>
-                    <ul>
-                        <li><a href="{% url 'dashboard' %}">Home</a></li>
-                        <li><a href="{% url 'restaurant_orders'  %}">Orders</a></li>
-                        <li><a href="{% url 'menu' %}">Menu</a></li>
-                        <li><a href="{% url 'rest_profile' %}">Profile</a></li>
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-logo-icon">🍽️</span>
+            <span class="brand-name">FoodMania</span>
+            <span class="brand-tagline">PARTNER PORTAL</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard' %}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="{% url 'restaurant_orders' %}"><i class="fa-solid fa-receipt"></i> Orders</a>
+            <a href="{% url 'menu' %}"><i class="fa-solid fa-utensils"></i> Manage Menu</a>
+            <a href="{% url 'rest_profile' %}" class="active"><i class="fa-solid fa-store"></i> Profile</a>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-footer">
+            <a href="{% url 'rest_logout' %}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </aside>
 
-                    </ul>
-                </nav>
-                <div class="header-content">
-                    <h1 class="moto">Your favorite food, delivered fast!</h1>
+    <div class="content">
+        <main class="main-content">
+            <div class="profile-hero-card">
+                <div class="profile-cover">
+                    {% if restaurant.rest_image %}
+                    <img src="{{ restaurant.rest_image.url }}" alt="{{ restaurant.name }}">
+                    {% else %}
+                    <img src="{% static 'images/restaurant1.avif' %}" alt="{{ restaurant.name }}">
+                    {% endif %}
+                </div>
+                <div class="profile-header-info">
+                    <div>
+                        <h1>{{ restaurant.name }}</h1>
+                        <p style="color: #6c757d; margin-top: 4px;"><i class="fa-solid fa-location-dot" style="color: #FF6B35;"></i> {{ restaurant.address }}</p>
+                    </div>
+                    <form action="{% url 'rest_logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" style="padding: 10px 20px; background: #e74c3c; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </form>
                 </div>
             </div>
-        </header>
-    </div>
-    <div class="container">
-        <div class="restaurant-profile">
-            <h1>{{ restaurant.name }}</h1>
-            <p>{{ restaurant.description }}</p>
-            <p><strong>Address:</strong> {{ restaurant.address }}</p>
-            <p><strong>Phone:</strong> {{ restaurant.contact }}</p>
-            <p><strong>Email:</strong> {{ restaurant.email }}</p>
-            <p><strong>Opening Hours:</strong> {{ restaurant.opening_time }}</p>
-            <p><strong>Closing Hours:</strong> {{ restaurant.closing_time }}</p>
-        </div>
-        <div class="menu">
-            <h2>Menu</h2>
-            <ul>
-                {% for item in menu %}
-                <li>{{ item.menu_name }} </li>
-                {% endfor %}
-            </ul>
-        </div>
-        <div style="text-align: center; margin-top: 20px;">
-            <form action="{% url 'rest_logout' %}" method="post">
-                {% csrf_token %}
-                <button type="submit"
-                    style="padding: 10px 20px; background-color: #dc3545; color: #ffffff; border: none; border-radius: 5px; cursor: pointer;">Logout</button>
-            </form>
-        </div>
-        </form>
-    </div>
-    </div>
-    <div class="footer">
-        <p>&copy; 2025 Food Mania. All rights reserved. </p>
+
+            <div class="info-grid">
+                <div class="info-section-card">
+                    <h3><i class="fa-solid fa-circle-info"></i> Restaurant Details</h3>
+                    <div class="info-row"><span>Email</span><span>{{ restaurant.email }}</span></div>
+                    <div class="info-row"><span>Phone</span><span>{{ restaurant.contact }}</span></div>
+                    <div class="info-row"><span>Opening Hours</span><span>{{ restaurant.opening_time }}</span></div>
+                    <div class="info-row"><span>Closing Hours</span><span>{{ restaurant.closing_time }}</span></div>
+                    <div class="info-row"><span>GST Number</span><span>{{ restaurant.gst_number }}</span></div>
+                    <div class="info-row"><span>FSSAI Number</span><span>{{ restaurant.fssai_number }}</span></div>
+                </div>
+
+                <div class="info-section-card">
+                    <h3><i class="fa-solid fa-utensils"></i> Active Menus</h3>
+                    {% for item in menu %}
+                    <div class="info-row">
+                        <span>Menu #{{ forloop.counter }}</span>
+                        <span>{{ item.menu_name }}</span>
+                    </div>
+                    {% empty %}
+                    <p style="color: #6c757d; font-size: 0.9rem;">No menus added yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer" style="background: #1a1a2e; color: rgba(255,255,255,0.7); text-align: center; padding: 18px;">
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
+        </footer>
     </div>
 </body>
 

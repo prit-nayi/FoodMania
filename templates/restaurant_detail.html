@@ -4,79 +4,190 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ restaurant.name }}</title>
+    <title>{{ restaurant.name }} — FoodMania</title>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'restaurant_detail.css' %}">
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'base.css' %}?v=20261129c">
+    <link rel="stylesheet" href="{% static 'restaurant_detail.css' %}?v=20261129c">
 </head>
 
 <body>
-    <div class="wrap-container">
-        <header>
-            <div class="nav-container">
-                <nav>
-                    <div class="logo">Food-Mania</div>
-                    <ul>
-                        <li><a href="{% url 'index' %}">Home</a></li>
-                        <li><a href="#">About Us</a></li>
-                        <li><a href="{% url 'cart_detail' %}">Cart</a></li>
-                        <li><a href="{% url 'login' %}">Profile</a></li>
-                    </ul>
-                </nav>
-                <div class="header-content">
-                    <h1>Your favorite food, delivered fast!</h1>
-                    <p>Order now and enjoy delicious meals at the comfort of your home.</p>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="{% url 'index' %}" class="logo">
+                    <i class="fa-solid fa-utensils"></i> Food<span>Mania</span>
+                </a>
+                <ul>
+                    <li><a href="{% url 'index' %}"><i class="fa-solid fa-house"></i> Home</a></li>
+                    <li><a href="{% url 'aboutus' %}"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+                    <li>
+                        <a href="{% url 'cart_detail' %}" class="nav-cart-wrapper">
+                            <i class="fa-solid fa-cart-shopping"></i> Cart
+                            {% if request.session.cart %}
+                            <span class="nav-cart-badge">{{ request.session.cart|length }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    {% if request.session.login %}
+                    <li><a href="{% url 'profile' %}" class="nav-btn"><i class="fa-solid fa-user"></i> Profile</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}" class="nav-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="restaurant-hero">
+        {% if restaurant.rest_image %}
+        <img src="{{ restaurant.rest_image.url }}" alt="{{ restaurant.name }}">
+        {% else %}
+        <img src="{% static 'images/restaurant1.avif' %}" alt="{{ restaurant.name }}">
+        {% endif %}
+        <div class="restaurant-hero-overlay">
+            <div class="container">
+                <div class="rest-hero-info">
+                    <h1>{{ restaurant.name }}</h1>
+                    <div class="rest-hero-meta">
+                        <span><i class="fa-solid fa-location-dot"></i> {{ restaurant.address }}</span>
+                        <span><i class="fa-regular fa-clock"></i> {{ restaurant.opening_time }} – {{ restaurant.closing_time }}</span>
+                        <span><i class="fa-solid fa-phone"></i> {{ restaurant.contact }}</span>
+                    </div>
+                </div>
+                <div class="rest-hero-actions">
+                    <a href="{% url 'cart_detail' %}" class="btn btn-primary">
+                        <i class="fa-solid fa-cart-shopping"></i> View Cart
+                    </a>
                 </div>
             </div>
-        </header>
-    </div>
-    <div class="header">
-        <h1>{{ restaurant.name }}</h1>
-        <p>{{ restaurant.address }}</p>
-        <button class="cart-button" > <a href="{% url 'cart_detail' %}" style="text-decoration: none; color: white;">Cart </a></button>
-    </div>
-    <div class="container">
-        <img src="{{ restaurant.rest_image.url }}" alt="Restaurant Image"
-            style="width: 300px; height: 250px; display: block; margin: 0 auto;">
+        </div>
+    </section>
 
-        <div class="menu-section">
-            <h2>Menus</h2>
-            <ul>
+    <div class="menu-tabs-wrapper">
+        <div class="container">
+            <div class="menu-tabs">
                 {% for menu in menus %}
-                <li> <span class="menu-name"> {{ menu.menu_name }} </span>
-                    <ul>
-                        {% for food in food_items %}
-                        {% if food.category.menu.id == menu.id %}
-                        <li class="menu-item">
-                            <img src="{{ food.image.url }}" alt="Food Image">
-                            <div>
-                                <h3>{{ food.food_name }}</h3>
-                                <p>{{ food.description }}</p>
-                                <span class="price">₹{{ food.food_price }}</span>
-                                <span class="food-type">
-                                    {% if food.food_type == 'VEG' %}
-                                    <span class="veg"> ( Veg )</span>
-                                    {% else %}
-                                    <span class="nonveg"> ( Non-Veg ) </span>
-                                    {% endif %}
-                                </span>
-                            </div>
-                            <form action="{% url 'cart_add' food.id %}" method="POST" class="add-to-cart-form">
-                                {% csrf_token %}
-                                <input type="number" name="quantity" value="1" min="1" class="quantity-input">
-                                <button type="submit" class="add-to-cart">Add to Cart</button>
-                            </form>
-                        </li>
-                        {% endif %}
-                        {% endfor %}
-                    </ul>
-                </li>
+                <a href="#menu-{{ menu.id }}" class="menu-tab-btn {% if forloop.first %}active{% endif %}">
+                    <i class="fa-solid fa-utensils"></i> {{ menu.menu_name }}
+                </a>
                 {% endfor %}
-            </ul>
+            </div>
         </div>
     </div>
-    <div class="footer">
-        <p>&copy; 2025 Food Mania. All rights reserved. </p>
+
+    <main class="menu-main container">
+        {% if messages %}
+        <div class="mb-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% for menu in menus %}
+        <section class="menu-category" id="menu-{{ menu.id }}">
+            <h2 class="menu-category-title">{{ menu.menu_name }}</h2>
+
+            <div class="food-items-list">
+                {% for food in food_items %}
+                {% if food.category.menu.id == menu.id %}
+                <div class="food-card">
+                    <div class="food-card-img">
+                        {% if food.image %}
+                        <img src="{{ food.image.url }}" alt="{{ food.food_name }}">
+                        {% else %}
+                        <img src="{% static 'images/food1.png' %}" alt="{{ food.food_name }}">
+                        {% endif %}
+                        {% if food.food_type == 'VEG' %}
+                        <span class="food-type-dot veg" title="Vegetarian"></span>
+                        {% else %}
+                        <span class="food-type-dot nonveg" title="Non-Vegetarian"></span>
+                        {% endif %}
+                    </div>
+
+                    <div class="food-card-body">
+                        <h3 class="food-card-name">{{ food.food_name }}</h3>
+                        <p class="food-card-desc">{{ food.description|default:"Freshly prepared with quality ingredients." }}</p>
+                        <div class="food-card-price">
+                            <span>₹{{ food.food_price }}</span>
+                            {% if food.food_type == 'VEG' %}
+                            <span class="food-type-label veg">Veg</span>
+                            {% else %}
+                            <span class="food-type-label nonveg">Non-Veg</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="food-card-action">
+                        <form action="{% url 'cart_add' food.id %}" method="POST" class="add-to-cart-form">
+                            {% csrf_token %}
+                            <div class="qty-row">
+                                <button type="button" class="qty-step-btn" onclick="stepQty(this, -1)" aria-label="Decrease quantity">−</button>
+                                <input type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantity">
+                                <button type="button" class="qty-step-btn" onclick="stepQty(this, 1)" aria-label="Increase quantity">+</button>
+                            </div>
+                            <button type="submit" class="add-to-cart-btn">
+                                <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </section>
+        {% empty %}
+        <div class="card card-body text-center mt-4">
+            <p class="text-secondary">No menus have been added for this restaurant yet.</p>
+        </div>
+        {% endfor %}
+    </main>
+
+    {% if cart|length > 0 %}
+    <div class="floating-cart-bar">
+        <div class="floating-cart-info">
+            <div class="floating-cart-icon">
+                <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+            <div>
+                <div class="floating-cart-count">{{ cart|length }} item{{ cart|length|pluralize }} in cart</div>
+                <div class="floating-cart-total">₹{{ cart.get_total_price }}</div>
+            </div>
+        </div>
+        <a href="{% url 'cart_detail' %}" class="floating-cart-btn">
+            View Cart <i class="fa-solid fa-arrow-right"></i>
+        </a>
     </div>
+    {% endif %}
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="logo-footer"><i class="fa-solid fa-utensils"></i> FoodMania</div>
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function stepQty(btn, delta) {
+            const input = btn.parentElement.querySelector('input[type="number"]');
+            const min = parseInt(input.min || '1', 10);
+            const max = parseInt(input.max || '20', 10);
+            const val = parseInt(input.value || '1', 10);
+            input.value = Math.min(max, Math.max(min, val + delta));
+        }
+
+        document.querySelectorAll('.menu-tab-btn').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.menu-tab-btn').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+    </script>
 </body>
 
 </html>

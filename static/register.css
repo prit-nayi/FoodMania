@@ -1,97 +1,176 @@
+/* ==========================================================================
+   FoodMania - Auth Pages (register.css & login.css)
+   Split-screen modern layout
+   ========================================================================== */
+
 body {
-    font-family: 'Arial', sans-serif;
-    background-image: url(/static/images/image1.png);
-    background-repeat: no-repeat;
-    background-size: cover;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-wrapper {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.auth-visual {
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(26, 26, 46, 0.88) 0%, rgba(255, 107, 53, 0.78) 100%),
+    url('images/image2.png') center center / cover no-repeat;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3rem;
+}
+
+.auth-brand {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 800;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.auth-brand i {
+  color: var(--primary);
+}
+
+.auth-visual-content h1 {
+  color: white;
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.auth-visual-content p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.05rem;
+  max-width: 420px;
+}
+
+.auth-visual-footer {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.auth-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 2rem;
+  background: var(--bg);
 }
 
 .login-container {
-    overflow: hidden;
-    backdrop-filter: blur(20px);
-    padding: 3rem;
-    border-radius: 10px;
-    box-shadow: 0 4px 20px rgba(234, 232, 232, 0.1);
-    width: 100%;
-    max-width: 400px;
-    transition: transform 0.3s ease;
+  width: 100%;
+  max-width: 460px;
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 2.5rem;
 }
-
-/* .login-container:hover {
-    transform: scale(1.05);
-} */
 
 .login-label {
-    color: white;
-    font-size: 2.2rem;
-    margin: 0 0 12px 0;
-    text-align: center;
-    font-weight: 800;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.35rem;
 }
 
-.login-form h2 {
-    font-family: 'Gill Sans', 'Gill Sans MT', 'Calibri', 'Trebuchet MS', 'sans-serif';
-    font-size: xx-large;
-    text-align: center;
-    margin-bottom: 2rem;
-    color: #ff416c;
-
+.auth-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin-bottom: 1.75rem;
 }
 
-.form-group {
-    margin-bottom: 1.5rem;
+.input-icon-wrap {
+  position: relative;
 }
 
-.form-group label {
-    display: block;
-    margin-bottom: 0.25rem;
-    color: whitesmoke;
-    overflow: hidden;
-    font-weight: bold;
+.input-icon-wrap i {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  pointer-events: none;
 }
 
-.form-group input {
-    width: 93%;
-    padding: 0.75rem;
-    border: 2px solid #ddd;
-    border-radius: 5px;
-    background-color: #f9f9f9;
-    transition: background-color 0.3s ease, border-color 0.3s ease;
+.input-icon-wrap input,
+.input-icon-wrap textarea {
+  padding-left: 2.6rem;
 }
 
-.form-group textarea {
-
-    border: 2px solid #ddd;
-    width: 93%;
-    padding: 0.75rem;
-    border-radius: 5px;
-    background-color: #f9f9f9;
-    transition: background-color 0.3s ease, border-color 0.3s ease;
+.input-icon-wrap.textarea-wrap i {
+  top: 1rem;
+  transform: none;
 }
-
-.form-group input:focus {
-    background-color: #fff;
-    border-color: #ff416c;
-    box-shadow: 0 0 5px rgba(255, 65, 108, 0.5);
-}
-
 
 .submit-btn {
-    width: 100%;
-    padding: 1rem;
-    border: none;
-    border-radius: 5px;
-    background-color: #ff416c;
-    color: white;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.3s ease;
+  width: 100%;
+  padding: 0.85rem 1.5rem;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
 .submit-btn:hover {
-    background-color: #ff4b2b;
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 107, 53, 0.35);
+}
+
+.auth-switch {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.auth-switch a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.auth-back-link:hover {
+  color: var(--primary);
+}
+
+@media (max-width: 900px) {
+  .auth-wrapper {
+    grid-template-columns: 1fr;
+  }
+  .auth-visual {
+    display: none;
+  }
 }

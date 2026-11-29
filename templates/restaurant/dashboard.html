@@ -1,83 +1,111 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restaurant Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-   {% load static %}
-   <link rel="stylesheet" href="{% static 'restaurant/dashboard.css' %}">
-
+    <title>Restaurant Dashboard — FoodMania</title>
+    {% load static %}
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'restaurant/dashboard.css' %}?v=20261129">
 </head>
 
 <body>
-    <div class="content">
-        <nav class="navbar">
-            <a class="navbar-brand" href="#">Restaurant Dashboard</a>
-            <button class="navbar-toggler" type="button" onclick="toggleNavbar()">
-                <span class="navbar-toggler-icon"></span>
-                <span class="navbar-toggler-icon"></span>
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <ul class="navbar-nav" id="navbarNav">
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'restaurant_orders' %}">Orders</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'menu' %}">Menu</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'rest_profile' %}">Profile</a>
-                </li>
-            </ul>
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-logo-icon">🍽️</span>
+            <span class="brand-name">FoodMania</span>
+            <span class="brand-tagline">PARTNER PORTAL</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard' %}" class="active"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="{% url 'restaurant_orders' %}"><i class="fa-solid fa-receipt"></i> Orders</a>
+            <a href="{% url 'menu' %}"><i class="fa-solid fa-utensils"></i> Manage Menu</a>
+            <a href="{% url 'rest_profile' %}"><i class="fa-solid fa-store"></i> Profile</a>
         </nav>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-footer">
+            <a href="{% url 'rest_logout' %}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </aside>
 
-        <div class="container">
-            <center>
-                <h1 class="restaurant-name">Hello, {{ restaurant.name }}</h1>
-            </center>
+    <div class="content">
+        <main class="main-content">
+            {% if messages %}
+            <div style="margin-bottom: 20px;">
+                {% for message in messages %}
+                <div style="padding: 12px 16px; border-radius: 8px; background: #e8f8f0; color: #1e8449; font-weight: 500;">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
 
-            <div class="card">
-                <div class="card-header">Orders</div>
-                <div class="card-body">
-                    <ul class="list-group">
-                        {% for order in orders %}
-                        <li class="list-group-item">Order #{{ order.oid }} - {{ order.cus_id.cname }} - {{ order.cus_id.phone_number }}</li>
-                        {% endfor %}
-                    </ul>
-                    <a href="{% url 'restaurant_orders' %}" class="btn btn-primary mt-3">View Orders</a>
+            <div class="welcome-banner">
+                <div>
+                    <h1 class="welcome-title">Hello, {{ restaurant.name }}!</h1>
+                    <p class="welcome-subtitle">Here's an overview of your restaurant's orders and menus today.</p>
+                </div>
+                <div class="welcome-emoji">👨‍🍳</div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card orange">
+                    <div class="stat-icon">📦</div>
+                    <div style="font-size: 1.75rem; font-weight: 700; color: #1a1a2e;">{{ orders|length }}</div>
+                    <div style="font-size: 0.85rem; color: #6c757d;">Total Orders</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">📋</div>
+                    <div style="font-size: 1.75rem; font-weight: 700; color: #1a1a2e;">{{ menu|length }}</div>
+                    <div style="font-size: 0.85rem; color: #6c757d;">Active Menus</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-icon">🕒</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e;">{{ restaurant.opening_time }} – {{ restaurant.closing_time }}</div>
+                    <div style="font-size: 0.85rem; color: #6c757d;">Operating Hours</div>
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-header">Menu</div>
-                <div class="card-body">
-                    <ul class="list-group">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+                <div class="card" style="background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e9ecef;">
+                        <h2 style="font-size: 1.15rem; font-family: 'Poppins', sans-serif;">Recent Orders</h2>
+                        <a href="{% url 'restaurant_orders' %}" style="color: #FF6B35; font-size: 0.85rem; font-weight: 600; text-decoration: none;">View All →</a>
+                    </div>
+                    <ul style="list-style: none; display: grid; gap: 10px;">
+                        {% for order in orders|slice:":6" %}
+                        <li style="padding: 10px 14px; background: #f8f9fa; border-radius: 8px; display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span><strong>Order #{{ order.oid }}</strong> — {{ order.cus_id.cname }}</span>
+                            <span style="color: #27ae60; font-weight: 700;">₹{{ order.amount }}</span>
+                        </li>
+                        {% empty %}
+                        <li style="color: #6c757d; font-size: 0.9rem;">No orders received yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="card" style="background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #e9ecef;">
+                        <h2 style="font-size: 1.15rem; font-family: 'Poppins', sans-serif;">Your Menus</h2>
+                        <a href="{% url 'menu' %}" style="color: #FF6B35; font-size: 0.85rem; font-weight: 600; text-decoration: none;">+ Add Menu</a>
+                    </div>
+                    <ul style="list-style: none; display: grid; gap: 10px;">
                         {% for item in menu %}
-                        <li class="list-group-item">{{ item.menu_name }}</li>
+                        <li style="padding: 10px 14px; background: #f8f9fa; border-radius: 8px; font-weight: 600; font-size: 0.92rem;">
+                            <i class="fa-solid fa-utensils" style="color: #FF6B35; margin-right: 8px;"></i> {{ item.menu_name }}
+                        </li>
+                        {% empty %}
+                        <li style="color: #6c757d; font-size: 0.9rem;">No menus created yet.</li>
                         {% endfor %}
                     </ul>
-                    <a href="{% url 'menu' %}" class="btn btn-primary mt-3">Add Menu</a>
                 </div>
             </div>
-        </div>
+        </main>
+
+        <footer class="footer" style="background: #1a1a2e; color: rgba(255,255,255,0.7); text-align: center; padding: 18px;">
+            <p>&copy; 2026 FoodMania. All rights reserved.</p>
+        </footer>
     </div>
-    <footer>
-        <div class="footer">
-            <p>&copy; 2025 Food Mania. All rights reserved. </p>
-        </div>
-    </footer>
-
-    <script>
-        function toggleNavbar() {
-            const navbarNav = document.getElementById('navbarNav');
-            navbarNav.classList.toggle('active');
-        }
-    </script>
-
 </body>
 
 </html>

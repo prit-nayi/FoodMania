@@ -21,6 +21,7 @@ from restaurant import views as rest
 from django.conf import settings
 from django.conf.urls.static import static
 
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',views.index, name='index'),
@@ -39,7 +40,6 @@ urlpatterns = [
     path('restaurant/dashboard/profile',rest.rest_profile, name='rest_profile'),
     path('cart/add/<int:food_id>', views.cart_add, name='cart_add'),
     path('cart/remove/<int:food_id>/', views.cart_remove, name='cart_remove'),
-    path('cart/', views.cart_detail, name='cart_detail'),
     path('cart/', views.cart_detail, name='cart_detail'),
     path('payment/', views.payment, name='payment'),
     path('payment/process/', views.process_payment, name='process_payment'),
